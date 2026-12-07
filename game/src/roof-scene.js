@@ -73,10 +73,13 @@ export function drawRoof(ctx, state) {
       const t = i / 7;
       const lx = x0 + (x1 - x0) * t;
       const ly = 408 + sag * 2 * 2 * t * (1 - t) + 10;
-      ctx.fillStyle = state.dawn ? lanternColors[i % lanternColors.length] : 'rgba(90,96,120,0.55)';
+      ctx.fillStyle = state.dawn ? lanternColors[i % lanternColors.length] : 'rgba(140,150,185,0.85)';
       ctx.beginPath();
       ctx.ellipse(lx, ly, 10, 13, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = state.dawn ? 'rgba(255,246,220,0.5)' : 'rgba(210,220,245,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
       if (state.dawn) circle(ctx, lx, ly, 4, 'rgba(255,246,220,0.9)');
     }
   }

@@ -4,11 +4,14 @@
 [![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/khairuliqbal01/the-clockmakers-midnight/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
 [![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/khairuliqbal01/the-clockmakers-midnight/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
 
-**The Clockmaker's Midnight** — a point-and-click adventure in three painted rooms. The great tower clock has stopped at midnight, hours before the Dawn Festival. You are Mira, the clockmaker's apprentice: find the key the clock itself is hiding, oil and re-gear the escapement in the right order, read the true hour from the Clock constellation, and ring the dawn bell with a moonpetal in bloom. Master Ansel remembers every repair you make — and comments on the order you make them in.
+**The Clockmaker's Midnight** — a point-and-click adventure in three painted rooms. The great tower clock has stopped at midnight, hours before the Dawn Festival. You are Mira, the clockmaker's apprentice: find the key the clock itself is hiding, oil and re-gear the escapement in the right order, read the true hour from the Clock constellation, and ring the dawn bell — with a moonpetal in bloom for the Festival Dawn, or for the clock alone if you choose the Quiet Dawn. Master Ansel remembers every repair you make, and comments on the order you make them in.
 
 - 3 rooms: the clock shop, the tower mechanism, the observatory roof
+- 29 hotspots to examine (33 labelled in all), each with written description that changes as the night deepens
 - 5 story puzzles, solved from the tale rather than by combining everything with everything
-- An NPC who remembers what you did, with dialogue that changes as your repairs accumulate
+- 171 lines of dialogue and description, including Ansel's journal: 4 entries that open as your repair advances and can be re-read at any time
+- An NPC with 18 memories — 12 tracking the repair itself, 6 recalling how you chose to do it (the journal read first, the bottle before the gear, the gear tried dry, the dial guessed, the slit opened early, the bell hesitated over)
+- 2 endings: the Festival Dawn and the Quiet Dawn
 - Examine / Take / Use / Talk verbs, a cursor that names what answers back, click-to-walk movement that never leaves you waiting
 - Procedural canvas painting and WebAudio music-box sound — no assets, no network, no build step
 

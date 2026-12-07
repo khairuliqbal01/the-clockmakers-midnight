@@ -346,22 +346,38 @@ export function drawShop(ctx, state) {
   ctx.fillStyle = PALETTE.woodDark;
   ctx.fillRect(142, 472, 18, 80);
   ctx.fillRect(360, 472, 18, 80);
-  // bench props: a stack of cut gears, an open notebook, a loupe
+  // bench props: a stack of cut gears, Ansel's open journal with its
+  // red ribbon and brass clasp, a loupe
   gear(ctx, 196, 360, 17, 10, 0.4, PALETTE.brass, PALETTE.woodMid);
   gear(ctx, 222, 364, 12, 9, 1.0, PALETTE.brassDark, PALETTE.woodMid);
+  ctx.fillStyle = '#6e2f2f';
+  rr(ctx, 246, 348, 68, 25, 3);
+  ctx.fill();
   ctx.fillStyle = PALETTE.parchment;
-  rr(ctx, 248, 350, 64, 22, 3);
+  rr(ctx, 250, 350, 60, 21, 3);
   ctx.fill();
   ctx.strokeStyle = 'rgba(36,26,16,0.6)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(280, 352);
-  ctx.lineTo(280, 370);
-  ctx.moveTo(254, 358);
-  ctx.lineTo(274, 358);
-  ctx.moveTo(286, 358);
-  ctx.lineTo(306, 358);
+  ctx.lineTo(280, 369);
+  ctx.moveTo(256, 357);
+  ctx.lineTo(274, 357);
+  ctx.moveTo(286, 357);
+  ctx.lineTo(304, 357);
+  ctx.moveTo(256, 363);
+  ctx.lineTo(270, 363);
+  ctx.moveTo(286, 363);
+  ctx.lineTo(300, 363);
   ctx.stroke();
+  ctx.strokeStyle = '#b03a3a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(306, 350);
+  ctx.quadraticCurveTo(314, 362, 310, 374);
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.brassBright;
+  ctx.fillRect(277, 348, 6, 5);
   ctx.strokeStyle = PALETTE.brassBright;
   ctx.lineWidth = 3;
   ctx.beginPath();

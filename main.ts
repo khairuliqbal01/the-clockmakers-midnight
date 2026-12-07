@@ -1,7 +1,10 @@
 // The Clockmaker's Midnight — entry program (Node 22, standard library only).
 // The game is this directory's game/ folder: a point-and-click adventure in
-// three painted rooms, plain static files a desktop browser loads offline
-// (game/index.html and its ES modules, no library and no network request).
+// three painted rooms with 29 examinable hotspots, five story puzzles,
+// 171 written lines, a re-readable journal of 4 entries, an NPC with 18
+// memories of the player's choices, and 2 endings, plain static files a
+// desktop browser loads offline (game/index.html and its ES modules, no
+// library and no network request).
 // This program hands it in: it copies game/ and screenshots/ from beside
 // this file to /output and writes /output/dossier.json, the summary the
 // judge reads, with the vendored make.fun library. The four screenshots in

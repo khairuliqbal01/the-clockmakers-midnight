@@ -1,15 +1,29 @@
-// The story world of The Clockmaker's Midnight: three rooms, their
-// hotspots, Mira's walk, and the five story puzzles. The world owns the
-// state; input asks it to act, dialogue supplies the words, and the
-// renderer only paints what the state says. No drawing happens here.
+// The story world of The Clockmaker's Midnight: three rooms, 33
+// labelled hotspots (29 to examine, 4 exits), Mira's walk, the five
+// story puzzles, and two dawns — the Festival Dawn with the bloomed
+// moonpetal in hand, or the Quiet Dawn rung for the clock alone.
+// The world owns the state; input asks it to act, dialogue supplies
+// the words, and the renderer only paints what the state says. No
+// drawing happens here.
 
 import { STAR_HOUR, WALK_SPEED } from './config.js';
 import {
   LINES,
+  blueprintLines,
+  candleLines,
+  driveWeightsLines,
   examineClockLines,
+  festivalLanternLines,
+  journalLines,
   openingLines,
+  pocketWatchLines,
   roofEarlyLines,
+  stormLanternLines,
   talkToAnselLines,
+  toolRackLines,
+  towerBlueprintLines,
+  townTowerLines,
+  workshopRuleLines,
 } from './dialogue.js';
 
 /** Room ids, in the order Mira climbs the tower. */
@@ -32,8 +46,13 @@ export const ROOMS = {
       { id: 'workbenchDrawer', label: 'Workbench Drawer', x: 150, y: 380, w: 220, h: 92, standX: 260, standY: 540 },
       { id: 'spareGear', label: 'Spare Gear', x: 222, y: 392, w: 76, h: 64, standX: 260, standY: 540, hiddenUntil: 'drawerOpen', goneWhen: 'hasGear' },
       { id: 'oilShelf', label: 'Oil Bottle', x: 920, y: 205, w: 136, h: 104, standX: 988, standY: 540, goneWhen: 'hasBottle' },
+      { id: 'blueprint', label: 'Blueprint', x: 792, y: 196, w: 124, h: 104, standX: 854, standY: 540 },
       { id: 'ansel', label: 'Master Ansel', x: 990, y: 330, w: 120, h: 200, standX: 930, standY: 545 },
       { id: 'archedWindow', label: 'Arched Window', x: 90, y: 110, w: 170, h: 230, standX: 175, standY: 520 },
+      { id: 'pocketWatches', label: 'Pocket Watches', x: 282, y: 118, w: 78, h: 76, standX: 321, standY: 520 },
+      { id: 'toolRack', label: 'Tool Rack', x: 292, y: 238, w: 176, h: 92, standX: 380, standY: 540 },
+      { id: 'anselJournal', label: "Ansel's Journal", x: 244, y: 344, w: 72, h: 32, standX: 280, standY: 540 },
+      { id: 'candle', label: 'Candle', x: 340, y: 318, w: 48, h: 62, standX: 364, standY: 540 },
       { id: 'towerStairs', label: 'Tower Stairs', x: 1120, y: 300, w: 140, h: 230, standX: 1170, standY: 545, exit: ROOM_TOWER },
     ],
   },
@@ -42,6 +61,9 @@ export const ROOMS = {
     floor: { minY: 460, maxY: 592 },
     hotspots: [
       { id: 'escapement', label: 'Escapement Wheel', x: 430, y: 120, w: 420, h: 330, standX: 640, standY: 545 },
+      { id: 'driveWeights', label: 'Drive Weights', x: 792, y: 150, w: 40, h: 90, standX: 812, standY: 545 },
+      { id: 'workshopRule', label: 'Workshop Rule', x: 96, y: 96, w: 218, h: 78, standX: 205, standY: 545 },
+      { id: 'towerBlueprint', label: 'Blueprint', x: 340, y: 84, w: 88, h: 96, standX: 384, standY: 545 },
       { id: 'oilCask', label: 'Oil Cask', x: 140, y: 380, w: 150, h: 140, standX: 215, standY: 545 },
       { id: 'clockDial', label: 'Clock Dial', x: 920, y: 150, w: 220, h: 220, standX: 1030, standY: 545 },
       { id: 'moonSlit', label: 'Moonlight Slit', x: 600, y: 30, w: 90, h: 110, standX: 645, standY: 500 },
@@ -55,9 +77,12 @@ export const ROOMS = {
     name: 'The Observatory Roof',
     floor: { minY: 452, maxY: 592 },
     hotspots: [
+      { id: 'cityClockTower', label: 'Town Clock Tower', x: 424, y: 318, w: 58, h: 110, standX: 453, standY: 545 },
       { id: 'telescope', label: 'Brass Telescope', x: 470, y: 200, w: 330, h: 260, standX: 600, standY: 540 },
       { id: 'chartTable', label: 'Star Chart', x: 150, y: 380, w: 210, h: 100, standX: 255, standY: 545, goneWhen: 'hasChart' },
+      { id: 'stormLantern', label: 'Lantern', x: 138, y: 384, w: 32, h: 40, standX: 154, standY: 545 },
       { id: 'dawnBell', label: 'Dawn Bell', x: 900, y: 180, w: 180, h: 220, standX: 990, standY: 545 },
+      { id: 'festivalLanterns', label: 'Festival Lanterns', x: 1096, y: 398, w: 150, h: 44, standX: 1171, standY: 545 },
       { id: 'moonpetalPlant', label: 'Moonpetal', x: 1040, y: 430, w: 150, h: 110, standX: 1080, standY: 560, goneWhen: 'hasPetal' },
       { id: 'anselRoof', label: 'Master Ansel', x: 820, y: 340, w: 110, h: 190, standX: 790, standY: 545 },
       { id: 'ladderDown', label: 'Ladder Down', x: 40, y: 300, w: 110, h: 230, standX: 95, standY: 545, exit: ROOM_TOWER },
@@ -85,6 +110,14 @@ export function freshFlags() {
     petalBloomed: false,
     hasPetal: false,
     roofEarlyTold: false,
+    // Order memories: how Mira chose to do the work, which Ansel
+    // recalls beside the stage hint it belongs to.
+    journalFirst: false,
+    bottleBeforeGear: false,
+    gearTriedDry: false,
+    dialGuessed: false,
+    slitEarly: false,
+    bellWarned: false,
   };
 }
 
@@ -107,6 +140,9 @@ export function createWorld() {
     time: 0,
     dawn: false,
     finished: false,
+    // Which dawn Mira chose: 'petal' (the festival whole) or 'quiet'
+    // (the bell rung for the clock alone). Null until the bell rings.
+    ending: null,
     tickSoundAt: 0,
     events: [],
   };
@@ -279,6 +315,7 @@ export function performAction(state, verb, hotspotId) {
           say(state, LINES.bottleRefused());
           state.events.push('talk');
         } else {
+          if (!f.hasGear) f.bottleBeforeGear = true;
           f.hasBottle = true;
           addItem(state, 'oilBottle');
           say(state, LINES.bottleTaken());
@@ -301,6 +338,7 @@ export function performAction(state, verb, hotspotId) {
         // in hand must still be able to oil the wheel first.
         const tryingGear = state.selectedItem === 'spareGear' || (f.hasGear && !f.bottleFilled);
         if (tryingGear && !f.oiled && !f.gearInstalled) {
+          f.gearTriedDry = true;
           say(state, LINES.gearTooSoon());
           state.events.push('talk');
           return;
@@ -344,10 +382,15 @@ export function performAction(state, verb, hotspotId) {
     }
     case 'clockDial': {
       if (verb === 'use') {
+        if (!f.chartRead) f.dialGuessed = true;
         f.dialHour = f.dialHour === 12 ? 1 : f.dialHour + 1;
         state.events.push('dial');
         if (f.dialHour === STAR_HOUR && f.oiled && f.gearInstalled && !f.clockRunning) {
           f.clockRunning = true;
+          // Moonlight already falling through an opened slit blooms
+          // the petal the moment the ticking starts — opening the
+          // slit early must never strand the flower.
+          if (f.slitOpen) f.petalBloomed = true;
           state.tickSoundAt = 0.2;
           say(state, LINES.clockStarts());
           state.events.push('clockStart');
@@ -367,12 +410,19 @@ export function performAction(state, verb, hotspotId) {
             f.petalBloomed = true;
             say(state, LINES.slitOpened());
           } else {
+            f.slitEarly = true;
             say(state, LINES.slitTooSoon());
           }
+          state.events.push('slit');
+        } else if (f.clockRunning && !f.petalBloomed) {
+          f.petalBloomed = true;
+          say(state, LINES.slitOpened());
           state.events.push('slit');
         } else {
           say(state, [{ speaker: 'Mira', text: 'Moonlight pours through the slit, silvering the dust on its way to the roof.' }]);
         }
+      } else if (f.slitOpen) {
+        say(state, [{ speaker: 'Mira', text: 'The slit stands open, moonlight falling through it in a silver blade toward the roof garden.' }]);
       } else {
         say(state, [{ speaker: 'Mira', text: 'A narrow slit in the tower wall, shuttered. Open, it would throw moonlight across the roof garden.' }]);
       }
@@ -424,15 +474,91 @@ export function performAction(state, verb, hotspotId) {
     }
     case 'dawnBell': {
       if (verb === 'use' && f.clockRunning && f.hasPetal) {
+        // The Festival Dawn: clock and flower together.
         state.dawn = true;
         state.finished = true;
+        state.ending = 'petal';
         say(state, LINES.dawn());
+        state.events.push('dawnBell');
+      } else if (verb === 'use' && f.clockRunning && !f.bellWarned) {
+        // The clock alone could ring — but Mira hesitates, once, and
+        // Ansel names the choice before she makes it.
+        f.bellWarned = true;
+        say(state, LINES.bellHesitate());
+        state.events.push('talk');
+      } else if (verb === 'use' && f.clockRunning) {
+        // The Quiet Dawn: the bell rung for the clock alone, chosen
+        // with open eyes after Ansel's warning.
+        state.dawn = true;
+        state.finished = true;
+        state.ending = 'quiet';
+        say(state, LINES.quietDawn());
         state.events.push('dawnBell');
       } else if (verb === 'use') {
         say(state, LINES.bellTooSoon());
       } else {
         say(state, [{ speaker: 'Mira', text: 'The dawn bell. One true ring at sunrise starts the festival. It deserves a ticking clock and a bloomed moonpetal.' }]);
       }
+      return;
+    }
+    case 'anselJournal': {
+      if (!f.examinedClock) f.journalFirst = true;
+      if (verb === 'take') {
+        say(state, [{ speaker: 'Mira', text: 'The journal stays on the bench. Ansel reads it the way other people read the weather.' }]);
+      } else {
+        say(state, journalLines(state));
+        state.events.push('talk');
+      }
+      return;
+    }
+    case 'blueprint': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The blueprint is framed, and Ansel would notice its absence before I reached the stairs.' }]);
+      else say(state, blueprintLines(state));
+      return;
+    }
+    case 'toolRack': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'Every tool has its painted outline. Taking one would leave a confession on the wall.' }]);
+      else say(state, toolRackLines(state));
+      return;
+    }
+    case 'pocketWatches': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'One of those is Ansel’s wedding watch. Some things are not inventory.' }]);
+      else say(state, pocketWatchLines(state));
+      return;
+    }
+    case 'candle': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The candle stays. The bench needs its light more than my pocket does.' }]);
+      else if (verb === 'use') say(state, [{ speaker: 'Mira', text: 'I cup my hands around the flame for a moment. Warmth, borrowed honestly.' }]);
+      else say(state, candleLines(state));
+      return;
+    }
+    case 'workshopRule': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The rule is painted on. Ansel trusts paint more than memory — his, or mine.' }]);
+      else say(state, workshopRuleLines(state));
+      return;
+    }
+    case 'towerBlueprint': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'Pinned, annotated, and load-bearing in Ansel’s affections. It stays.' }]);
+      else say(state, towerBlueprintLines(state));
+      return;
+    }
+    case 'driveWeights': {
+      if (verb === 'take' || verb === 'use') say(state, [{ speaker: 'Mira', text: 'The weights answer to the escapement, not to me. My job is to give them something to power.' }]);
+      else say(state, driveWeightsLines(state));
+      return;
+    }
+    case 'festivalLanterns': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The lanterns belong to the whole street. I will light them the honest way — with the bell.' }]);
+      else say(state, festivalLanternLines(state));
+      return;
+    }
+    case 'cityClockTower': {
+      say(state, townTowerLines(state));
+      return;
+    }
+    case 'stormLantern': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The lantern stays with the chart. Ansel reads the sky by its light, and so did I.' }]);
+      else say(state, stormLanternLines(state));
       return;
     }
     default: {

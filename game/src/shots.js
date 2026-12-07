@@ -41,7 +41,9 @@ function stageCover(state) {
 }
 
 function stageRooftop(state) {
-  // Reading the sky: chart in hand, constellation named, Ansel watching.
+  // Reading the sky, and the town waiting below it: chart in hand, the
+  // festival lanterns hovered with Mira's line about what the bell
+  // will wake, Ansel watching, the constellation named overhead.
   state.room = ROOM_ROOF;
   state.flags.examinedClock = true;
   state.flags.hasKey = true;
@@ -59,10 +61,10 @@ function stageRooftop(state) {
   addItem(state, 'starChart');
   placeMira(state, 600, 545);
   state.verb = 'examine';
-  state.pointer = { x: 610, y: 300 };
-  state.hover = { id: 'telescope', label: 'Brass Telescope', x: 470, y: 200, w: 330, h: 260 };
+  state.pointer = { x: 1171, y: 420 };
+  state.hover = { id: 'festivalLanterns', label: 'Festival Lanterns', x: 1096, y: 398, w: 150, h: 44 };
   say(state, [
-    mira('The Clock constellation points at the fourth star. The true time is IV — the tower dial wants IV.'),
+    mira('Festival lanterns, strung across the parapet and waiting. One true bell-ring at dawn and the whole town lights up.'),
   ]);
 }
 
@@ -113,6 +115,7 @@ function stageDawn(state) {
   addItem(state, 'moonpetal');
   state.dawn = true;
   state.finished = true;
+  state.ending = 'petal';
   placeMira(state, 960, 545, 1);
   state.verb = 'use';
   state.pointer = { x: 990, y: 280 };
