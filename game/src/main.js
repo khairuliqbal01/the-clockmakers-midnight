@@ -11,8 +11,12 @@
 //   the order Mira repaired things in and his lines change with it.
 // - dialogue.js: every spoken line, including Ansel remembering what
 //   Mira has done and what she still owes the clock.
-// - render.js: procedural canvas painting — readable silhouettes, a
-//   giant wall-gear focal point, Ansel's memory thought bubble.
+// - render.js: the canvas, the letterboxed frame and the paint order;
+//   it delegates to one painter file per scene or concern —
+//   paint-tools.js (shared brush tools), sky.js (stars and the Clock
+//   constellation), shop-scene.js, tower-scene.js and roof-scene.js
+//   (the three rooms), actors.js (Mira and Ansel), item-icons.js and
+//   ui.js (plaques, dialogue, verbs, inventory, cursor).
 // - input.js: hover names hotspots, the cursor answers over them,
 //   examine and talk reply instantly, floor clicks walk at once.
 // - audio.js: procedural WebAudio — clock ticks, gear clunks, the
