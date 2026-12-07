@@ -24,9 +24,28 @@ export function drawRoof(ctx, state) {
   ctx.lineTo(0, 604);
   ctx.closePath();
   ctx.fill();
+  // windows in every rooftop below: a sleeping town at night, and at
+  // dawn a hundred small lights answering the bell one by one
   roofs.forEach((x, i) => {
-    const lit = state.dawn;
-    circle(ctx, x + 20, 486 - (i % 3) * 26, 5, lit ? '#ffd76b' : 'rgba(255,215,107,0.35)');
+    const top = 470 - (i % 3) * 26;
+    if (i % 3 === 1) {
+      ctx.fillStyle = state.dawn ? '#4e3d2e' : '#141b2e';
+      ctx.fillRect(x + 26, top - 16, 9, 18);
+    }
+    for (let col = 0; col < 2; col += 1) {
+      for (let row = 0; row < 2; row += 1) {
+        if ((i + col * 2 + row) % 4 === 3) continue;
+        const wx = x + 9 + col * 17;
+        const wy = top + 14 + row * 20;
+        if (state.dawn) {
+          circle(ctx, wx + 4, wy + 5, 9, 'rgba(255,215,107,0.28)');
+          ctx.fillStyle = '#ffd76b';
+        } else {
+          ctx.fillStyle = (i + col + row) % 5 === 0 ? 'rgba(255,215,107,0.30)' : 'rgba(150,168,220,0.20)';
+        }
+        ctx.fillRect(wx, wy, 8, 11);
+      }
+    }
   });
   // the town clock tower on the skyline, its face lit at dawn
   ctx.fillStyle = state.dawn ? '#4e3d2e' : '#141b2e';
@@ -52,7 +71,16 @@ export function drawRoof(ctx, state) {
   ctx.lineTo(state.dawn ? 462 : 453, state.dawn ? 392 : 398);
   ctx.stroke();
   if (state.dawn) {
-    // the sun cresting the rooftops
+    // the sun cresting the rooftops, rays fanning over the town
+    ctx.fillStyle = 'rgba(255,233,184,0.20)';
+    for (const a of [-2.75, -2.35, -1.95, -1.55, -1.15, -0.75, -0.4]) {
+      ctx.beginPath();
+      ctx.moveTo(640, 472);
+      ctx.lineTo(640 + Math.cos(a - 0.07) * 460, 472 + Math.sin(a - 0.07) * 460);
+      ctx.lineTo(640 + Math.cos(a + 0.07) * 460, 472 + Math.sin(a + 0.07) * 460);
+      ctx.closePath();
+      ctx.fill();
+    }
     const sun = ctx.createRadialGradient(640, 472, 8, 640, 472, 150);
     sun.addColorStop(0, 'rgba(255,217,160,0.85)');
     sun.addColorStop(1, 'rgba(255,217,160,0)');
@@ -254,23 +282,32 @@ export function drawRoof(ctx, state) {
       ctx.fill();
     }
   } else if (!state.flags.hasPetal) {
-    // closed bud: three folded petals, still dreaming
+    // closed bud: three folded petals, still dreaming, moonlight
+    // catching its rim so the flower reads even at contact-sheet size
+    const budGlow = ctx.createRadialGradient(1105, 448, 4, 1105, 448, 64);
+    budGlow.addColorStop(0, 'rgba(205,190,255,0.42)');
+    budGlow.addColorStop(1, 'rgba(205,190,255,0)');
+    ctx.fillStyle = budGlow;
+    ctx.fillRect(1040, 384, 132, 132);
     ctx.fillStyle = '#8d7bb8';
     ctx.beginPath();
-    ctx.ellipse(1105, 450, 15, 25, 0, 0, Math.PI * 2);
+    ctx.ellipse(1105, 448, 19, 31, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#a68fd0';
     ctx.beginPath();
-    ctx.ellipse(1094, 454, 10, 19, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(1091, 453, 12, 24, -0.35, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.ellipse(1116, 454, 10, 19, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(1119, 453, 12, 24, 0.35, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(240,235,255,0.65)';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = 'rgba(240,235,255,0.85)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(1105, 434);
-    ctx.quadraticCurveTo(1101, 452, 1105, 470);
+    ctx.ellipse(1105, 448, 19, 31, 0, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1105, 424);
+    ctx.quadraticCurveTo(1100, 448, 1105, 472);
     ctx.stroke();
   }
   // ladder down

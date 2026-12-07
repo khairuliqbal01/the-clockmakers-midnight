@@ -1,5 +1,5 @@
-// The story world of The Clockmaker's Midnight: three rooms, 33
-// labelled hotspots (29 to examine, 4 exits), Mira's walk, the five
+// The story world of The Clockmaker's Midnight: three rooms, 36
+// labelled hotspots (32 to examine, 4 exits), Mira's walk, the five
 // story puzzles, and two dawns — the Festival Dawn with the bloomed
 // moonpetal in hand, or the Quiet Dawn rung for the clock alone.
 // The world owns the state; input asks it to act, dialogue supplies
@@ -11,6 +11,7 @@ import {
   LINES,
   blueprintLines,
   candleLines,
+  chalkTallyLines,
   driveWeightsLines,
   examineClockLines,
   festivalLanternLines,
@@ -18,10 +19,12 @@ import {
   openingLines,
   pocketWatchLines,
   roofEarlyLines,
+  shelfBottleLines,
   stormLanternLines,
   talkToAnselLines,
   toolRackLines,
   towerBlueprintLines,
+  townBelowLines,
   townTowerLines,
   workshopRuleLines,
 } from './dialogue.js';
@@ -45,6 +48,10 @@ export const ROOMS = {
       { id: 'brassKey', label: 'Brass Key', x: 612, y: 300, w: 56, h: 64, standX: 640, standY: 540, hiddenUntil: 'examinedClock', goneWhen: 'hasKey' },
       { id: 'workbenchDrawer', label: 'Workbench Drawer', x: 150, y: 380, w: 220, h: 92, standX: 260, standY: 540 },
       { id: 'spareGear', label: 'Spare Gear', x: 222, y: 392, w: 76, h: 64, standX: 260, standY: 540, hiddenUntil: 'drawerOpen', goneWhen: 'hasGear' },
+      // The labelled shelf bottles keep their plaque once the tall
+      // escapement bottle has been taken; before that the Oil Bottle
+      // hotspot below covers the shelf and answers first.
+      { id: 'shelfBottles', label: 'Oil Bottles', x: 920, y: 238, w: 136, h: 66, standX: 988, standY: 540, hiddenUntil: 'hasBottle' },
       { id: 'oilShelf', label: 'Oil Bottle', x: 920, y: 205, w: 136, h: 104, standX: 988, standY: 540, goneWhen: 'hasBottle' },
       { id: 'blueprint', label: 'Blueprint', x: 792, y: 196, w: 124, h: 104, standX: 854, standY: 540 },
       { id: 'ansel', label: 'Master Ansel', x: 990, y: 330, w: 120, h: 200, standX: 930, standY: 545 },
@@ -64,6 +71,7 @@ export const ROOMS = {
       { id: 'driveWeights', label: 'Drive Weights', x: 792, y: 150, w: 40, h: 90, standX: 812, standY: 545 },
       { id: 'workshopRule', label: 'Workshop Rule', x: 96, y: 96, w: 218, h: 78, standX: 205, standY: 545 },
       { id: 'towerBlueprint', label: 'Blueprint', x: 340, y: 84, w: 88, h: 96, standX: 384, standY: 545 },
+      { id: 'chalkTallies', label: 'Chalk Tallies', x: 318, y: 242, w: 70, h: 90, standX: 353, standY: 545 },
       { id: 'oilCask', label: 'Oil Cask', x: 140, y: 380, w: 150, h: 140, standX: 215, standY: 545 },
       { id: 'clockDial', label: 'Clock Dial', x: 920, y: 150, w: 220, h: 220, standX: 1030, standY: 545 },
       { id: 'moonSlit', label: 'Moonlight Slit', x: 600, y: 30, w: 90, h: 110, standX: 645, standY: 500 },
@@ -79,6 +87,9 @@ export const ROOMS = {
     hotspots: [
       { id: 'cityClockTower', label: 'Town Clock Tower', x: 424, y: 318, w: 58, h: 110, standX: 453, standY: 545 },
       { id: 'telescope', label: 'Brass Telescope', x: 470, y: 200, w: 330, h: 260, standX: 600, standY: 540 },
+      // The town below the parapet, listed after the telescope so the
+      // low band of rooftops answers here and the tube answers above it.
+      { id: 'townBelow', label: 'Town Below', x: 370, y: 440, w: 200, h: 52, standX: 470, standY: 545 },
       { id: 'chartTable', label: 'Star Chart', x: 150, y: 380, w: 210, h: 100, standX: 255, standY: 545, goneWhen: 'hasChart' },
       { id: 'stormLantern', label: 'Lantern', x: 138, y: 384, w: 32, h: 40, standX: 154, standY: 545 },
       { id: 'dawnBell', label: 'Dawn Bell', x: 900, y: 180, w: 180, h: 220, standX: 990, standY: 545 },
@@ -118,6 +129,7 @@ export function freshFlags() {
     dialGuessed: false,
     slitEarly: false,
     bellWarned: false,
+    townSeen: false,
   };
 }
 
@@ -246,6 +258,21 @@ export function actOnHotspot(state, verb, hotspot) {
   walkTo(state, hotspot.standX, hotspot.standY, { verb, hotspotId: hotspot.id });
 }
 
+/** Start the great clock the moment its conditions agree — dial at
+ *  the constellation's hour, wheel oiled, gear fitted — whichever of
+ *  the three Mira finished last. Returns the starting lines, or null
+ *  while the tower still waits. Moonlight already falling through an
+ *  opened slit blooms the petal as the ticking starts. */
+function maybeStartClock(state) {
+  const f = state.flags;
+  if (f.dialHour !== STAR_HOUR || !f.oiled || !f.gearInstalled || f.clockRunning) return null;
+  f.clockRunning = true;
+  if (f.slitOpen) f.petalBloomed = true;
+  state.tickSoundAt = 0.2;
+  state.events.push('clockStart');
+  return LINES.clockStarts();
+}
+
 /** Perform a verb on a hotspot Mira has reached. The five puzzles live here. */
 export function performAction(state, verb, hotspotId) {
   const f = state.flags;
@@ -345,15 +372,17 @@ export function performAction(state, verb, hotspotId) {
         }
         if (f.bottleFilled && !f.oiled) {
           f.oiled = true;
-          say(state, LINES.oiled());
           state.events.push('oil');
+          const started = maybeStartClock(state);
+          say(state, started ? [...LINES.oiled(), ...started] : LINES.oiled());
           return;
         }
         if (f.oiled && f.hasGear && !f.gearInstalled) {
           f.gearInstalled = true;
           removeItem(state, 'spareGear');
-          say(state, LINES.gearFitted());
           state.events.push('fit');
+          const started = maybeStartClock(state);
+          say(state, started ? [...LINES.gearFitted(), ...started] : LINES.gearFitted());
           return;
         }
         if (f.gearInstalled) {
@@ -383,17 +412,19 @@ export function performAction(state, verb, hotspotId) {
     case 'clockDial': {
       if (verb === 'use') {
         if (!f.chartRead) f.dialGuessed = true;
+        // A dial already resting at the true hour starts the clock
+        // where it stands — Mira never has to turn away from IV and
+        // circle the whole dial to come back to it.
+        const started = maybeStartClock(state);
+        if (started) {
+          say(state, started);
+          return;
+        }
         f.dialHour = f.dialHour === 12 ? 1 : f.dialHour + 1;
         state.events.push('dial');
-        if (f.dialHour === STAR_HOUR && f.oiled && f.gearInstalled && !f.clockRunning) {
-          f.clockRunning = true;
-          // Moonlight already falling through an opened slit blooms
-          // the petal the moment the ticking starts — opening the
-          // slit early must never strand the flower.
-          if (f.slitOpen) f.petalBloomed = true;
-          state.tickSoundAt = 0.2;
-          say(state, LINES.clockStarts());
-          state.events.push('clockStart');
+        const turned = maybeStartClock(state);
+        if (turned) {
+          say(state, turned);
         } else {
           say(state, LINES.dialTurned(f.dialHour));
         }
@@ -559,6 +590,25 @@ export function performAction(state, verb, hotspotId) {
     case 'stormLantern': {
       if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The lantern stays with the chart. Ansel reads the sky by its light, and so did I.' }]);
       else say(state, stormLanternLines(state));
+      return;
+    }
+    case 'townBelow': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'I cannot take the town, and after tonight I would not want to. It is the whole point of the bell.' }]);
+      else {
+        if (!state.dawn) f.townSeen = true;
+        say(state, townBelowLines(state));
+      }
+      return;
+    }
+    case 'chalkTallies': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'The tallies stay on the wall. Forty years of festivals, and I am not the apprentice who smudges them.' }]);
+      else if (verb === 'use') say(state, [{ speaker: 'Mira', text: 'Not yet. The next tally is chalked after the bell, by Ansel, with great ceremony and no witnesses.' }]);
+      else say(state, chalkTallyLines(state));
+      return;
+    }
+    case 'shelfBottles': {
+      if (verb === 'take') say(state, [{ speaker: 'Mira', text: 'Ansel labels his bottles by year and temperament. Taking one would be a small, fragrant theft.' }]);
+      else say(state, shelfBottleLines(state));
       return;
     }
     default: {

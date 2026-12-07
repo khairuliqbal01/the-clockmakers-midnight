@@ -61,7 +61,9 @@ function stageRooftop(state) {
   addItem(state, 'starChart');
   placeMira(state, 600, 545);
   state.verb = 'examine';
-  state.pointer = { x: 1171, y: 420 };
+  // pointer low on the lantern string, so the tooltip rests on the
+  // parapet floor and the moonpetal bud stays clear above it
+  state.pointer = { x: 1171, y: 455 };
   state.hover = { id: 'festivalLanterns', label: 'Festival Lanterns', x: 1096, y: 398, w: 150, h: 44 };
   say(state, [
     mira('Festival lanterns, strung across the parapet and waiting. One true bell-ring at dawn and the whole town lights up.'),

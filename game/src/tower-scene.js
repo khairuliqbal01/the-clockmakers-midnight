@@ -50,6 +50,50 @@ export function drawTower(ctx, state) {
   ctx.moveTo(352, 168);
   ctx.lineTo(446, 168);
   ctx.stroke();
+  // chalk tallies on the wall: one group of five per festival saved,
+  // the last group still unfinished
+  ctx.strokeStyle = 'rgba(238,242,250,0.82)';
+  ctx.lineWidth = 3.4;
+  ctx.lineCap = 'round';
+  const tallyGroups = [[322, 252], [322, 292], [356, 252], [356, 292]];
+  tallyGroups.forEach(([gx, gy], gi) => {
+    const strokes = gi === 3 ? 3 : 4;
+    for (let s = 0; s < strokes; s += 1) {
+      ctx.beginPath();
+      ctx.moveTo(gx + s * 7, gy);
+      ctx.lineTo(gx + s * 7 + 1, gy + 24);
+      ctx.stroke();
+    }
+    if (gi < 3) {
+      ctx.beginPath();
+      ctx.moveTo(gx - 3, gy + 22);
+      ctx.lineTo(gx + 25, gy + 3);
+      ctx.stroke();
+    }
+  });
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = 'rgba(238,242,250,0.55)';
+  ctx.fillRect(328, 328, 46, 4);
+  // a spare pendulum bob hanging on its wall hook, ready for the
+  // next tower that forgets how to tick
+  ctx.strokeStyle = 'rgba(201,160,74,0.75)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(276, 196);
+  ctx.lineTo(276, 282);
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.brassDark;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(276, 192, 7, Math.PI, 0);
+  ctx.stroke();
+  circle(ctx, 276, 300, 17, PALETTE.brass);
+  ctx.strokeStyle = PALETTE.brassDark;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(276, 300, 17, 0, Math.PI * 2);
+  ctx.stroke();
+  circle(ctx, 276, 300, 5, PALETTE.brassDark);
   // drive weights hanging on chains from the dark above
   const drop = state.flags.clockRunning ? 26 : 0;
   ctx.strokeStyle = 'rgba(201,160,74,0.7)';

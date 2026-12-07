@@ -2,9 +2,10 @@
 // what Mira has done — examined the clock, taken the key, oiled the
 // escapement, fitted the gear, read the stars — and his talk changes
 // with the order she did it in: twelve stage memories track the repair
-// itself, and six order memories recall how she chose to do it (the
+// itself, and seven order memories recall how she chose to do it (the
 // journal read first, the bottle before the gear, the gear tried dry,
-// the dial guessed, the slit opened early, the bell hesitated over).
+// the dial guessed, the slit opened early, the bell hesitated over, and
+// the town looked at before the bell was rung for it).
 // Ansel's journal on the bench can be re-read all night; its entries
 // deepen as the repair advances. Each function returns an array of
 // lines shaped { speaker, text }; the world queues them and the
@@ -63,7 +64,7 @@ export function examineClockLines(state) {
 }
 
 /** Talking to Ansel: his memory of Mira's work, in her order. Twelve
- *  stage memories follow the repair; six order memories recall how she
+ *  stage memories follow the repair; seven order memories recall how she
  *  chose to do it, and surface beside the stage hint they belong to. */
 export function talkToAnselLines(state) {
   const f = state.flags;
@@ -122,8 +123,10 @@ export function talkToAnselLines(state) {
   if (!f.gearInstalled) {
     return [ansel('Now the gear. Fit it where the missing tooth gapes, and mind your fingers — brass remembers carelessness.')];
   }
-  // STAGE-MEMORY 9: gear fitted, stars not yet read
-  if (!f.chartRead) {
+  // STAGE-MEMORY 9: gear fitted, stars not yet read, clock not yet
+  // running — a guessed dial that already set the tower ticking has
+  // answered the sky's question, so later stages take over from here
+  if (!f.chartRead && !f.clockRunning) {
     const lines = [
       ansel('The tower can move again, but to what time? Midnight is a lie the clock tells itself.'),
       mira('The star chart on the roof?'),
@@ -140,19 +143,23 @@ export function talkToAnselLines(state) {
   }
   // STAGE-MEMORY 11: clock running, moonlight slit still shut
   if (!f.slitOpen) {
-    const lines = [ansel('It ticks! Now — the moonpetal on the roof blooms only when moonlight touches it through the tower slit. Open the slit cover, quickly.')];
-    // ORDER-MEMORY: slit opened before the clock could tick
-    if (f.slitEarly) lines.push(ansel('You opened that slit once before the clock could sing — moonlight without music. Now both agree.'));
-    return lines;
+    return [ansel('It ticks! Now — the moonpetal on the roof blooms only when moonlight touches it through the tower slit. Open the slit cover, quickly.')];
   }
   // STAGE-MEMORY 12: moonlight falling, moonpetal not yet gathered
   if (!f.hasPetal) {
     const lines = [ansel('Moonlight is falling through the slit. Up to the roof — if the moonpetal has bloomed, bring it to the dawn bell.')];
+    // ORDER-MEMORY: slit opened before the clock could tick
+    if (f.slitEarly) lines.push(ansel('You opened that slit once before the clock could sing — moonlight without music. Now both agree.'));
     // ORDER-MEMORY: hesitated at the bell without the flower
     if (f.bellWarned) lines.push(ansel('You hesitated at the bell, and rightly. A festival deserves its flower — the moonpetal is waiting on the roof.'));
+    // ORDER-MEMORY: looked at the town below before ringing for it
+    if (f.townSeen) lines.push(ansel('I saw you look down at the town a while, Mira. Good. A bell rung for people you have actually looked at rings truer.'));
     return lines;
   }
-  return [ansel('The bell, Mira. Ring the dawn bell with the moonpetal in hand, and let the festival begin.')];
+  const finalLines = [ansel('The bell, Mira. Ring the dawn bell with the moonpetal in hand, and let the festival begin.')];
+  // ORDER-MEMORY: looked at the town below before ringing for it
+  if (f.townSeen) finalLines.push(ansel('You looked at the town before you rang for it. Forty years of festivals, and that is still the whole secret.'));
+  return finalLines;
 }
 
 /** Ansel's different hint when Mira reaches the roof too early. */
@@ -337,6 +344,54 @@ export function stormLanternLines(state) {
   return [
     mira('A small storm lantern at the chart table’s end, flame steady in its glass. It has lit every chart Ansel ever read.'),
     mira('Brass, glass, and patience. The three materials of this entire tower.'),
+  ];
+}
+
+/** The town below the parapet: dark windows waiting for the bell. */
+export function townBelowLines(state) {
+  if (state.dawn) {
+    return [
+      mira('Window after window catching the light — bakers, bell-keepers, children already awake and shouting about it.'),
+      mira('The whole town, lit like a page Ansel would approve of. We did that with one bell and a flower.'),
+    ];
+  }
+  if (state.flags.clockRunning) {
+    return [
+      mira('The town below, windows still dark — but our tower ticks again, and somewhere down there a keeper is listening.'),
+      mira('One bell-ring and every window answers. Hold on, town. Almost.'),
+    ];
+  }
+  return [
+    mira('The town below the parapet: rooftops, chimneys, and a hundred dark windows sleeping in festival clothes.'),
+    mira('They strung the lanterns at dusk and trusted us with the morning. No pressure, Mira.'),
+  ];
+}
+
+/** Chalk tallies on the tower wall: one group per festival saved. */
+export function chalkTallyLines(state) {
+  if (state.flags.clockRunning) {
+    return [
+      mira('Chalk tallies on the tower wall, grouped in fives — one group for every festival this tower has saved.'),
+      mira('There is room for one more group. Tonight’s. Ansel will chalk it himself and pretend his hand is steady.'),
+    ];
+  }
+  return [
+    mira('Chalk tallies on the tower wall, grouped in fives — Ansel counts every festival the tower has saved, in chalk, where the work happens.'),
+    mira('The last group is unfinished. Tonight either completes it or leaves it hanging.'),
+  ];
+}
+
+/** The labelled oil bottles left on the shop shelf. */
+export function shelfBottleLines(state) {
+  if (state.flags.clockRunning) {
+    return [
+      mira('The shelf bottles in their colours — almond, walnut, machine oil — each labelled in Ansel’s hand, each with its year.'),
+      mira('The tall escapement bottle’s place stands empty, its work done upstairs. The shelf looks almost proud.'),
+    ];
+  }
+  return [
+    mira('The shelf bottles in their colours — almond, walnut, machine oil — each labelled in Ansel’s hand, each with its year.'),
+    mira('The tall one’s place is empty; its bottle is in my hand, on its way to the tower. The rest keep their counsel.'),
   ];
 }
 

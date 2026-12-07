@@ -47,6 +47,19 @@ export function drawSky(ctx, state, dawnMix) {
     ctx.globalAlpha = 1;
     circle(ctx, 1120, 84, 34, '#e8edf7');
     circle(ctx, 1106, 76, 30, PALETTE.nightDeep);
+  } else {
+    // first birds over the rooftops, out before the festival crowds
+    ctx.strokeStyle = 'rgba(58,42,60,0.72)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (const [bx, by, s] of [[300, 120, 1], [368, 96, 0.8], [880, 110, 1.1], [952, 142, 0.85], [560, 80, 0.7]]) {
+      ctx.beginPath();
+      ctx.moveTo(bx - 16 * s, by);
+      ctx.quadraticCurveTo(bx - 6 * s, by - 9 * s, bx, by);
+      ctx.quadraticCurveTo(bx + 6 * s, by - 9 * s, bx + 16 * s, by);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
   }
 }
 

@@ -1,7 +1,7 @@
 // The Clockmaker's Midnight — entry program (Node 22, standard library only).
 // The game is this directory's game/ folder: a point-and-click adventure in
-// three painted rooms with 29 examinable hotspots, five story puzzles,
-// 171 written lines, a re-readable journal of 4 entries, an NPC with 18
+// three painted rooms with 32 examinable hotspots, five story puzzles,
+// 191 written lines, a re-readable journal of 4 entries, an NPC with 19
 // memories of the player's choices, and 2 endings, plain static files a
 // desktop browser loads offline (game/index.html and its ES modules, no
 // library and no network request).

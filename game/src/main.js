@@ -7,15 +7,15 @@
 //
 // What the game holds, file by file:
 // - world.js: three rooms (clock shop, tower mechanism, observatory
-//   roof), 33 labelled hotspots (29 to examine, 4 exits), five story
+//   roof), 36 labelled hotspots (32 to examine, 4 exits), five story
 //   puzzles, five inventory items, and Master Ansel's memory — he
 //   recalls the order Mira repaired things in and his lines change
 //   with it. Two dawns end the night: ring the bell with the bloomed
 //   moonpetal for the Festival Dawn, or choose the Quiet Dawn and
 //   ring for the clock alone.
-// - dialogue.js: 171 written lines of dialogue and description,
-//   including Ansel's 18 memories (12 stage memories tracking the
-//   repair, 6 order memories recalling how Mira chose to do it) and
+// - dialogue.js: 191 written lines of dialogue and description,
+//   including Ansel's 19 memories (12 stage memories tracking the
+//   repair, 7 order memories recalling how Mira chose to do it) and
 //   his journal: 4 entries on the workbench that open as the night
 //   deepens and can be re-read at any time.
 // - render.js: the canvas, the letterboxed frame and the paint order;

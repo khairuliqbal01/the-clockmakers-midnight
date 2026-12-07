@@ -190,34 +190,26 @@ export function drawInventory(ctx, state) {
   ctx.fillText(state.selectedItem ? `Using: ${ITEMS[state.selectedItem].label}` : 'Click an item to use it', 24, band.y + 60);
   inventorySlotRects().forEach((slot, i) => {
     const itemId = state.inventory[i];
-    const selected = itemId && state.selectedItem === itemId;
+    // Only carried items draw a slot: the strip shows what Mira holds,
+    // never a row of empty boxes waiting to be filled.
+    if (!itemId) return;
+    const selected = state.selectedItem === itemId;
     ctx.fillStyle = selected ? '#5a3d22' : '#241c33';
     rr(ctx, slot.x, slot.y, slot.w, slot.h, 9);
     ctx.fill();
     ctx.strokeStyle = selected ? PALETTE.brassBright : PALETTE.panelEdge;
     ctx.lineWidth = selected ? 2.6 : 1.4;
     ctx.stroke();
-    if (itemId) {
-      ctx.save();
-      ctx.translate(slot.x + slot.w / 2, slot.y + 26);
-      ctx.scale(1.18, 1.18);
-      ctx.translate(-(slot.x + slot.w / 2), -(slot.y + 26));
-      drawItemIcon(ctx, ITEMS[itemId].icon, slot.x + slot.w / 2, slot.y + 26, state);
-      ctx.restore();
-      ctx.fillStyle = PALETTE.text;
-      ctx.font = `600 17px ${FONT_UI}`;
-      ctx.textAlign = 'center';
-      ctx.fillText(ITEMS[itemId].label, slot.x + slot.w / 2, slot.y + 61);
-    } else {
-      // an unfilled slot stays quiet: a faint gear watermark, no label
-      gear(ctx, slot.x + slot.w / 2, slot.y + slot.h / 2, 15, 10, 0.4, 'rgba(217,164,65,0.045)', '#241c33');
-      ctx.strokeStyle = 'rgba(107,82,51,0.18)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([5, 5]);
-      rr(ctx, slot.x + 7, slot.y + 7, slot.w - 14, slot.h - 14, 7);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+    ctx.save();
+    ctx.translate(slot.x + slot.w / 2, slot.y + 26);
+    ctx.scale(1.18, 1.18);
+    ctx.translate(-(slot.x + slot.w / 2), -(slot.y + 26));
+    drawItemIcon(ctx, ITEMS[itemId].icon, slot.x + slot.w / 2, slot.y + 26, state);
+    ctx.restore();
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = `600 17px ${FONT_UI}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(ITEMS[itemId].label, slot.x + slot.w / 2, slot.y + 61);
   });
   ctx.fillStyle = PALETTE.textMuted;
   ctx.font = `italic 15px ${FONT}`;
