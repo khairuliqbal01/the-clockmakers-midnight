@@ -342,22 +342,30 @@ export function createRenderer(canvas) {
     }
   }
 
-  /** Giant wall gears: the shop's silhouette and the cover's focal depth. */
+  /** Giant wall gears: the shop's silhouette and the cover's focal depth.
+   *  Brass rim light keeps the gear teeth readable even when the frame is
+   *  shrunk to contact-sheet size. */
   function drawShopWallGears(state) {
     const spin = state.flags.clockRunning ? state.time * 0.15 : 0.3;
-    gear(ctx, 448, 168, 118, 16, spin, 'rgba(36,24,14,0.62)', 'rgba(58,44,34,0.9)');
-    ctx.strokeStyle = 'rgba(217,164,65,0.5)';
-    ctx.lineWidth = 3;
+    gear(ctx, 448, 168, 118, 16, spin, 'rgba(48,33,19,0.72)', 'rgba(74,56,38,0.95)');
+    ctx.strokeStyle = 'rgba(255,205,110,0.95)';
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.arc(448, 168, 96, -2.4, -0.7);
     ctx.stroke();
-    gear(ctx, 872, 128, 72, 14, -spin * 1.3 + 0.4, 'rgba(36,24,14,0.55)', 'rgba(58,44,34,0.9)');
-    ctx.strokeStyle = 'rgba(217,164,65,0.4)';
+    ctx.strokeStyle = 'rgba(217,164,65,0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(448, 168, 62, -2.1, -0.9);
+    ctx.stroke();
+    gear(ctx, 872, 128, 72, 14, -spin * 1.3 + 0.4, 'rgba(48,33,19,0.66)', 'rgba(74,56,38,0.95)');
+    ctx.strokeStyle = 'rgba(255,205,110,0.8)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(872, 128, 58, 2.6, 4.2);
     ctx.stroke();
-    gear(ctx, 330, 84, 42, 12, spin * 1.8, 'rgba(36,24,14,0.5)', 'rgba(58,44,34,0.9)');
-    gear(ctx, 1078, 96, 34, 10, -spin * 2, 'rgba(36,24,14,0.45)', 'rgba(58,44,34,0.9)');
+    gear(ctx, 330, 84, 42, 12, spin * 1.8, 'rgba(48,33,19,0.6)', 'rgba(74,56,38,0.95)');
+    gear(ctx, 1078, 96, 34, 10, -spin * 2, 'rgba(48,33,19,0.55)', 'rgba(74,56,38,0.95)');
   }
 
   /** Framed escapement blueprint and a rack of clockmaker's tools. */
@@ -580,6 +588,14 @@ export function createRenderer(canvas) {
     ctx.fillRect(356, 334, 5, 20);
     circle(ctx, 364, 328, 7, PALETTE.candle);
     circle(ctx, 364, 326, 3.5, '#fff3c4');
+    // a warm halo behind the pendulum clock: the cover's focal point
+    // outshines the wall so the eye lands on the clock first
+    const halo = ctx.createRadialGradient(640, 250, 40, 640, 250, 330);
+    halo.addColorStop(0, 'rgba(255,214,140,0.30)');
+    halo.addColorStop(0.55, 'rgba(255,196,110,0.12)');
+    halo.addColorStop(1, 'rgba(255,196,110,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(300, 0, 680, 560);
     drawPendulumClock(state);
     // oil shelf, raised clear of Ansel's plaque
     ctx.fillStyle = PALETTE.woodDark;
@@ -639,7 +655,9 @@ export function createRenderer(canvas) {
     }
   }
 
-  /** Ansel's memory, drawn as a thought bubble of what Mira has done. */
+  /** Ansel's memory, drawn as a thought bubble of what Mira has done.
+   *  Icons are large and ticked so the memory reads at a glance, even
+   *  when the frame is shrunk to contact-sheet size. */
   function drawAnselMemory(state, x, y) {
     const f = state.flags;
     const done = [];
@@ -648,30 +666,38 @@ export function createRenderer(canvas) {
     if (f.hasBottle) done.push('bottle');
     if (f.chartRead) done.push('chart');
     if (done.length === 0) return;
-    const w = 34 + done.length * 34;
-    const bx = x - w - 26;
-    const by = y - 212;
-    ctx.fillStyle = 'rgba(245,236,215,0.96)';
-    rr(ctx, bx, by, w, 44, 12);
+    const step = 46;
+    const w = 30 + done.length * step;
+    const bx = x - w - 30;
+    const by = y - 228;
+    ctx.fillStyle = 'rgba(245,236,215,0.97)';
+    rr(ctx, bx, by, w, 58, 14);
     ctx.fill();
     ctx.strokeStyle = PALETTE.brassDark;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(bx + w - 16, by + 40);
+    ctx.moveTo(bx + w - 20, by + 52);
     ctx.lineTo(x - 14, y - 152);
-    ctx.lineTo(bx + w - 34, by + 42);
+    ctx.lineTo(bx + w - 44, by + 54);
     ctx.closePath();
     ctx.fill();
-    circle(ctx, x - 22, y - 146, 5, 'rgba(245,236,215,0.9)');
+    circle(ctx, x - 22, y - 146, 6, 'rgba(245,236,215,0.9)');
     done.forEach((icon, i) => {
-      drawItemIcon(icon, bx + 26 + i * 34, by + 22, state);
+      const cx = bx + 32 + i * step;
+      const cy = by + 29;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1.35, 1.35);
+      ctx.translate(-cx, -cy);
+      drawItemIcon(icon, cx, cy, state);
+      ctx.restore();
       ctx.strokeStyle = PALETTE.leaf;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
-      ctx.moveTo(bx + 20 + i * 34, by + 36);
-      ctx.lineTo(bx + 25 + i * 34, by + 40);
-      ctx.lineTo(bx + 33 + i * 34, by + 31);
+      ctx.moveTo(cx - 9, cy + 16);
+      ctx.lineTo(cx - 3, cy + 22);
+      ctx.lineTo(cx + 9, cy + 8);
       ctx.stroke();
     });
   }
@@ -1239,8 +1265,15 @@ export function createRenderer(canvas) {
     ctx.lineTo(30, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(10,32,30,0.9)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(6,24,22,0.95)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    // a lantern-side rim light so Mira's silhouette lifts off the floor
+    ctx.strokeStyle = 'rgba(255,214,140,0.75)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(15, -104);
+    ctx.lineTo(30, 0);
     ctx.stroke();
     ctx.fillStyle = PALETTE.brassBright;
     ctx.beginPath();
@@ -1270,11 +1303,11 @@ export function createRenderer(canvas) {
     ctx.lineTo(30, -62);
     ctx.stroke();
     // lantern glow
-    const glow = ctx.createRadialGradient(38, -48, 4, 38, -48, 74);
-    glow.addColorStop(0, 'rgba(255,201,110,0.55)');
+    const glow = ctx.createRadialGradient(38, -48, 4, 38, -48, 96);
+    glow.addColorStop(0, 'rgba(255,201,110,0.68)');
     glow.addColorStop(1, 'rgba(255,201,110,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(-40, -126, 160, 160);
+    ctx.fillRect(-60, -146, 200, 200);
     ctx.fillStyle = '#2b1d12';
     rr(ctx, 30, -62, 17, 26, 3);
     ctx.fill();
@@ -1344,11 +1377,11 @@ export function createRenderer(canvas) {
     }
     if (current.speaker) {
       ctx.fillStyle = PALETTE.brassBright;
-      ctx.font = `bold 17px ${FONT_UI}`;
+      ctx.font = `bold 18px ${FONT_UI}`;
       ctx.textAlign = 'left';
       ctx.fillText(`${current.speaker}:`, 28, band.y + 20);
     }
-    ctx.font = `20px ${FONT}`;
+    ctx.font = `600 20px ${FONT}`;
     ctx.textAlign = 'left';
     const lines = wrapText(ctx, current.text, VIEW.width - 180);
     // The speaker's name owns the top row; up to two wrapped lines of

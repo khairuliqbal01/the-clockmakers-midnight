@@ -74,7 +74,7 @@ export const FONT = 'Georgia, "Times New Roman", serif';
 export const FONT_UI = '"Segoe UI", system-ui, -apple-system, sans-serif';
 
 /** Mira's walk speed in logical pixels per second: brisk, never waiting. */
-export const WALK_SPEED = 460;
+export const WALK_SPEED = 560;
 
 /** Fixed simulation step: 60 updates a second whatever the display does. */
 export const STEP = 1 / 60;

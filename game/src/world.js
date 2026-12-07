@@ -194,10 +194,17 @@ export function stepWorld(state, dt) {
   }
 }
 
-/** Walk to a hotspot, then act on it with the chosen verb. */
+/** Act on a hotspot: looking and talking answer at once, hands-on verbs
+ *  walk Mira over first. Tempo never stalls on a stroll across the room. */
 export function actOnHotspot(state, verb, hotspot) {
   if (hotspot.exit) {
     walkTo(state, hotspot.standX, hotspot.standY, { verb: 'exit', hotspotId: hotspot.id });
+    return;
+  }
+  if (verb === 'examine' || verb === 'talk') {
+    state.mira.pending = null;
+    state.mira.walking = false;
+    performAction(state, verb, hotspot.id);
     return;
   }
   walkTo(state, hotspot.standX, hotspot.standY, { verb, hotspotId: hotspot.id });

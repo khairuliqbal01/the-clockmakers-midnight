@@ -4,6 +4,21 @@
 // screenshot scene instead of running the loop, paints it twice and sets
 // window.__shotReady. window.__game exposes the live state so the game
 // can be play-tested end to end in a browser console.
+//
+// What the game holds, file by file:
+// - world.js: three rooms (clock shop, tower mechanism, observatory
+//   roof), five story puzzles, and Master Ansel's memory — he recalls
+//   the order Mira repaired things in and his lines change with it.
+// - dialogue.js: every spoken line, including Ansel remembering what
+//   Mira has done and what she still owes the clock.
+// - render.js: procedural canvas painting — readable silhouettes, a
+//   giant wall-gear focal point, Ansel's memory thought bubble.
+// - input.js: hover names hotspots, the cursor answers over them,
+//   examine and talk reply instantly, floor clicks walk at once.
+// - audio.js: procedural WebAudio — clock ticks, gear clunks, the
+//   dawn bell — no audio files.
+// - shots.js: the four staged screenshot scenes, painted from the
+//   same state the player reaches, so the shots stay honest.
 
 import { STEP } from './config.js';
 import { createWorld, stepWorld } from './world.js';
