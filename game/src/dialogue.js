@@ -42,6 +42,15 @@ export function examineClockLines(state) {
   if (state.flags.clockRunning) {
     return [mira('Tick... tock. The old heart beats again. Ansel is pretending not to smile.')];
   }
+  if (state.flags.gearInstalled) {
+    return [mira('The pendulum waits, geared and oiled. It only needs the sky to tell it the hour.')];
+  }
+  if (state.flags.hasGear) {
+    return [
+      mira('Still silent — but the spare gear in my pocket is exactly the tooth this clock is missing upstairs.'),
+      ansel('Oil first, gear second. Even the pendulum agrees with me, and it has not moved in hours.'),
+    ];
+  }
   return [mira('Still silent. The hands point at midnight, waiting for the tower to breathe again.')];
 }
 

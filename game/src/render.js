@@ -212,13 +212,40 @@ export function createRenderer(canvas) {
     const x = 640;
     const running = state.flags.clockRunning;
     const swing = running ? Math.sin(state.time * 3.14) * 0.32 : 0.12;
-    // case
+    // case, with a pediment crown and brass side columns
     ctx.fillStyle = PALETTE.woodDark;
     rr(ctx, x - 110, 92, 220, 360, 14);
     ctx.fill();
     ctx.strokeStyle = PALETTE.brassDark;
     ctx.lineWidth = 4;
     ctx.stroke();
+    ctx.fillStyle = PALETTE.woodDark;
+    ctx.beginPath();
+    ctx.moveTo(x - 122, 96);
+    ctx.quadraticCurveTo(x, 52, x + 122, 96);
+    ctx.lineTo(x + 104, 96);
+    ctx.quadraticCurveTo(x, 66, x - 104, 96);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brass;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    gear(ctx, x, 74, 13, 10, running ? state.time * 0.4 : 0.3, PALETTE.brassBright, PALETTE.woodDark);
+    ctx.fillStyle = PALETTE.brassDark;
+    ctx.fillRect(x - 118, 120, 10, 320);
+    ctx.fillRect(x + 108, 120, 10, 320);
+    // moonphase arch above the face
+    ctx.fillStyle = PALETTE.nightMid;
+    ctx.beginPath();
+    ctx.arc(x, 196, 96, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.lineTo(x + 62, 150);
+    ctx.quadraticCurveTo(x, 104, x - 62, 150);
+    ctx.closePath();
+    ctx.fill();
+    circle(ctx, x, 128, 11, '#e8edf7');
+    circle(ctx, x - 40, 140, 3, '#eef2ff');
+    circle(ctx, x + 38, 138, 3, '#eef2ff');
+    circle(ctx, x + 18, 122, 2.4, '#eef2ff');
     // face
     circle(ctx, x, 196, 82, PALETTE.parchment);
     ctx.strokeStyle = PALETTE.brass;
@@ -253,6 +280,22 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = PALETTE.woodLight;
     ctx.lineWidth = 3;
     ctx.stroke();
+    // hanging weights on chains, either side of the pendulum
+    ctx.strokeStyle = 'rgba(217,164,65,0.65)';
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x - 58, 300);
+    ctx.lineTo(x - 58, 392);
+    ctx.moveTo(x + 58, 300);
+    ctx.lineTo(x + 58, 392);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PALETTE.brass;
+    rr(ctx, x - 66, 392, 16, 34, 5);
+    ctx.fill();
+    rr(ctx, x + 50, 392, 16, 34, 5);
+    ctx.fill();
     ctx.save();
     ctx.translate(x, 300);
     ctx.rotate(swing);
@@ -263,7 +306,20 @@ export function createRenderer(canvas) {
     ctx.lineTo(0, 104);
     ctx.stroke();
     circle(ctx, 0, 112, 17, PALETTE.brassBright);
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 112, 17, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
+    // maker's nameplate under the glass
+    ctx.fillStyle = PALETTE.brass;
+    rr(ctx, x - 52, 440, 104, 16, 4);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `bold 11px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('ANSEL & CO. · 1847', x, 452);
     // the hidden brass key, glinting once Mira has examined the clock
     if (state.flags.examinedClock && !state.flags.hasKey) {
       const kx = x + 38;
@@ -286,12 +342,131 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** Giant wall gears: the shop's silhouette and the cover's focal depth. */
+  function drawShopWallGears(state) {
+    const spin = state.flags.clockRunning ? state.time * 0.15 : 0.3;
+    gear(ctx, 448, 168, 118, 16, spin, 'rgba(36,24,14,0.62)', 'rgba(58,44,34,0.9)');
+    ctx.strokeStyle = 'rgba(217,164,65,0.5)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(448, 168, 96, -2.4, -0.7);
+    ctx.stroke();
+    gear(ctx, 872, 128, 72, 14, -spin * 1.3 + 0.4, 'rgba(36,24,14,0.55)', 'rgba(58,44,34,0.9)');
+    ctx.strokeStyle = 'rgba(217,164,65,0.4)';
+    ctx.beginPath();
+    ctx.arc(872, 128, 58, 2.6, 4.2);
+    ctx.stroke();
+    gear(ctx, 330, 84, 42, 12, spin * 1.8, 'rgba(36,24,14,0.5)', 'rgba(58,44,34,0.9)');
+    gear(ctx, 1078, 96, 34, 10, -spin * 2, 'rgba(36,24,14,0.45)', 'rgba(58,44,34,0.9)');
+  }
+
+  /** Framed escapement blueprint and a rack of clockmaker's tools. */
+  function drawShopWallProps(state) {
+    // blueprint, right of the clock
+    ctx.fillStyle = PALETTE.parchment;
+    rr(ctx, 792, 196, 132, 104, 4);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.woodDark;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    gear(ctx, 838, 240, 30, 12, 0.3, 'rgba(36,26,16,0.75)', PALETTE.parchment);
+    gear(ctx, 886, 262, 18, 10, 0.8, 'rgba(36,26,16,0.6)', PALETTE.parchment);
+    ctx.strokeStyle = 'rgba(36,26,16,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(806, 284);
+    ctx.lineTo(910, 284);
+    ctx.moveTo(806, 292);
+    ctx.lineTo(884, 292);
+    ctx.stroke();
+    // tool rack above the workbench
+    ctx.fillStyle = PALETTE.woodDark;
+    rr(ctx, 292, 238, 176, 92, 5);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.brassBright;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(316, 258);
+    ctx.lineTo(316, 296);
+    ctx.moveTo(348, 258);
+    ctx.lineTo(348, 306);
+    ctx.moveTo(380, 258);
+    ctx.lineTo(380, 290);
+    ctx.stroke();
+    ctx.strokeStyle = '#c9ccd4';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(316, 252, 6, 0, Math.PI * 2);
+    ctx.moveTo(348, 306);
+    ctx.lineTo(342, 316);
+    ctx.moveTo(348, 306);
+    ctx.lineTo(354, 316);
+    ctx.stroke();
+    gear(ctx, 424, 276, 20, 10, 0.5, PALETTE.brass, PALETTE.woodDark);
+    gear(ctx, 446, 300, 13, 9, 1.1, PALETTE.brassDark, PALETTE.woodDark);
+    // hanging pocket watches on the left wall
+    ctx.strokeStyle = 'rgba(217,164,65,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(300, 120);
+    ctx.lineTo(300, 152);
+    ctx.moveTo(340, 120);
+    ctx.lineTo(340, 162);
+    ctx.stroke();
+    circle(ctx, 300, 164, 13, PALETTE.brass);
+    circle(ctx, 300, 164, 9, PALETTE.parchment);
+    circle(ctx, 340, 174, 11, PALETTE.brassDark);
+    circle(ctx, 340, 174, 7, PALETTE.parchment);
+  }
+
+  /** A patterned rug under the clock: warmth and a floor focal point. */
+  function drawShopRug() {
+    ctx.fillStyle = '#5e2f2f';
+    ctx.beginPath();
+    ctx.moveTo(452, 498);
+    ctx.lineTo(892, 498);
+    ctx.lineTo(952, 594);
+    ctx.lineTo(402, 594);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(217,164,65,0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(478, 512);
+    ctx.lineTo(874, 512);
+    ctx.lineTo(918, 582);
+    ctx.lineTo(440, 582);
+    ctx.closePath();
+    ctx.stroke();
+    gear(ctx, 676, 546, 30, 12, 0.3, 'rgba(217,164,65,0.28)', 'rgba(94,47,47,0.9)');
+  }
+
   function drawShop(state) {
     const grad = ctx.createLinearGradient(0, 0, 0, LAYOUT.scene.height);
     grad.addColorStop(0, PALETTE.wallShopLight);
     grad.addColorStop(1, PALETTE.wallShop);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIEW.width, LAYOUT.scene.height);
+    // wall paneling seams and a wainscot line for depth
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 2;
+    for (let x = 80; x < VIEW.width; x += 160) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 452);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, 452);
+    ctx.lineTo(VIEW.width, 452);
+    ctx.stroke();
+    drawShopWallGears(state);
     // arched window with the night outside
     ctx.fillStyle = PALETTE.nightMid;
     ctx.beginPath();
@@ -316,7 +491,33 @@ export function createRenderer(canvas) {
     ctx.moveTo(96, 250);
     ctx.lineTo(254, 250);
     ctx.stroke();
+    // teal curtains and a blade of moonlight across the floor
+    ctx.fillStyle = PALETTE.tealDark;
+    ctx.beginPath();
+    ctx.moveTo(92, 118);
+    ctx.quadraticCurveTo(118, 230, 104, 344);
+    ctx.lineTo(132, 344);
+    ctx.quadraticCurveTo(126, 230, 128, 128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(258, 118);
+    ctx.quadraticCurveTo(232, 230, 246, 344);
+    ctx.lineTo(218, 344);
+    ctx.quadraticCurveTo(224, 230, 222, 128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(188,214,255,0.10)';
+    ctx.beginPath();
+    ctx.moveTo(110, 340);
+    ctx.lineTo(240, 340);
+    ctx.lineTo(430, 594);
+    ctx.lineTo(240, 594);
+    ctx.closePath();
+    ctx.fill();
+    drawShopWallProps(state);
     drawFloor(452, ['#4a3220', '#33220f']);
+    drawShopRug();
     // workbench + drawer
     ctx.fillStyle = PALETTE.woodMid;
     rr(ctx, 130, 372, 260, 26, 4);
@@ -336,38 +537,87 @@ export function createRenderer(canvas) {
     ctx.fillStyle = PALETTE.woodDark;
     ctx.fillRect(142, 472, 18, 80);
     ctx.fillRect(360, 472, 18, 80);
-    // candle glow on the bench
+    // bench props: a stack of cut gears, an open notebook, a loupe
+    gear(ctx, 196, 360, 17, 10, 0.4, PALETTE.brass, PALETTE.woodMid);
+    gear(ctx, 222, 364, 12, 9, 1.0, PALETTE.brassDark, PALETTE.woodMid);
+    ctx.fillStyle = PALETTE.parchment;
+    rr(ctx, 248, 350, 64, 22, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(36,26,16,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(280, 352);
+    ctx.lineTo(280, 370);
+    ctx.moveTo(254, 358);
+    ctx.lineTo(274, 358);
+    ctx.moveTo(286, 358);
+    ctx.lineTo(306, 358);
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.brassBright;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(330, 360, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(337, 367);
+    ctx.lineTo(346, 372);
+    ctx.stroke();
+    // candle in a brass holder, standing on the bench
     const flicker = 0.85 + 0.15 * Math.sin(state.time * 9);
-    const glow = ctx.createRadialGradient(430, 350, 8, 430, 350, 190 * flicker);
+    const glow = ctx.createRadialGradient(364, 340, 8, 364, 340, 200 * flicker);
     glow.addColorStop(0, 'rgba(255,201,110,0.5)');
     glow.addColorStop(1, 'rgba(255,201,110,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(220, 150, 420, 400);
+    ctx.fillRect(160, 130, 420, 420);
+    ctx.fillStyle = PALETTE.brassDark;
+    ctx.beginPath();
+    ctx.ellipse(364, 374, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(360, 366, 8, 8);
     ctx.fillStyle = PALETTE.parchment;
-    ctx.fillRect(422, 338, 16, 34);
-    circle(ctx, 430, 332, 7, PALETTE.candle);
-    circle(ctx, 430, 330, 3.5, '#fff3c4');
+    ctx.fillRect(356, 334, 16, 34);
+    ctx.fillStyle = '#fff6dd';
+    ctx.fillRect(356, 334, 5, 20);
+    circle(ctx, 364, 328, 7, PALETTE.candle);
+    circle(ctx, 364, 326, 3.5, '#fff3c4');
     drawPendulumClock(state);
-    // oil shelf
+    // oil shelf, raised clear of Ansel's plaque
     ctx.fillStyle = PALETTE.woodDark;
-    ctx.fillRect(908, 356, 160, 12);
+    ctx.fillRect(908, 300, 160, 12);
+    ctx.beginPath();
+    ctx.moveTo(922, 312);
+    ctx.lineTo(922, 330);
+    ctx.lineTo(940, 312);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(1040, 312);
+    ctx.lineTo(1040, 330);
+    ctx.lineTo(1022, 312);
+    ctx.closePath();
+    ctx.fill();
     const bottleColors = ['#7a4a8c', '#3f7a4a', '#8c5a2e', '#31597a'];
     bottleColors.forEach((color, i) => {
       const bx = 922 + i * 36;
       ctx.fillStyle = color;
-      rr(ctx, bx, 308, 24, 48, 5);
+      rr(ctx, bx, 252, 24, 48, 5);
       ctx.fill();
-      ctx.fillRect(bx + 8, 296, 8, 12);
+      ctx.fillRect(bx + 8, 240, 8, 12);
     });
     if (!state.flags.hasBottle) {
       ctx.fillStyle = '#b8862e';
-      rr(ctx, 976, 282, 28, 74, 6);
+      rr(ctx, 976, 226, 28, 74, 6);
       ctx.fill();
-      ctx.fillRect(985, 268, 10, 14);
+      ctx.fillRect(985, 212, 10, 14);
       ctx.fillStyle = PALETTE.parchment;
-      ctx.fillRect(980, 306, 20, 22);
+      ctx.fillRect(980, 250, 20, 22);
     }
-    // stairs up, right edge
+    // stairs up, right edge, with lamplight spilling from the tower door
+    const doorGlow = ctx.createRadialGradient(1252, 300, 10, 1252, 300, 190);
+    doorGlow.addColorStop(0, 'rgba(255,201,110,0.34)');
+    doorGlow.addColorStop(1, 'rgba(255,201,110,0)');
+    ctx.fillStyle = doorGlow;
+    ctx.fillRect(1060, 110, 220, 380);
     ctx.fillStyle = PALETTE.woodDark;
     for (let i = 0; i < 6; i += 1) {
       ctx.fillRect(1120 + i * 4, 520 - i * 38, 150 - i * 4, 16);
@@ -378,6 +628,52 @@ export function createRenderer(canvas) {
     ctx.moveTo(1114, 520);
     ctx.lineTo(1264, 306);
     ctx.stroke();
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i += 1) {
+      const bx = 1136 + i * 28;
+      const by = 520 - i * 38;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by - 44);
+      ctx.stroke();
+    }
+  }
+
+  /** Ansel's memory, drawn as a thought bubble of what Mira has done. */
+  function drawAnselMemory(state, x, y) {
+    const f = state.flags;
+    const done = [];
+    if (f.hasKey) done.push('key');
+    if (f.hasGear || f.gearInstalled) done.push('gear');
+    if (f.hasBottle) done.push('bottle');
+    if (f.chartRead) done.push('chart');
+    if (done.length === 0) return;
+    const w = 34 + done.length * 34;
+    const bx = x - w - 26;
+    const by = y - 212;
+    ctx.fillStyle = 'rgba(245,236,215,0.96)';
+    rr(ctx, bx, by, w, 44, 12);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + w - 16, by + 40);
+    ctx.lineTo(x - 14, y - 152);
+    ctx.lineTo(bx + w - 34, by + 42);
+    ctx.closePath();
+    ctx.fill();
+    circle(ctx, x - 22, y - 146, 5, 'rgba(245,236,215,0.9)');
+    done.forEach((icon, i) => {
+      drawItemIcon(icon, bx + 26 + i * 34, by + 22, state);
+      ctx.strokeStyle = PALETTE.leaf;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(bx + 20 + i * 34, by + 36);
+      ctx.lineTo(bx + 25 + i * 34, by + 40);
+      ctx.lineTo(bx + 33 + i * 34, by + 31);
+      ctx.stroke();
+    });
   }
 
   function drawTower(state) {
@@ -398,6 +694,52 @@ export function createRenderer(canvas) {
       ctx.stroke();
     }
     drawFloor(460, ['#3a3a48', '#23232e']);
+    // Ansel's workshop rule, painted on a wall sign
+    ctx.fillStyle = PALETTE.parchment;
+    rr(ctx, 96, 96, 218, 78, 6);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.woodDark;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `bold 25px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('OIL FIRST', 205, 130);
+    ctx.font = `bold 21px ${FONT}`;
+    ctx.fillText('GEAR SECOND', 205, 158);
+    // blueprint of the escapement, pinned beside the sign
+    ctx.fillStyle = '#2e4a6b';
+    rr(ctx, 340, 84, 118, 96, 4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(220,232,250,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    gear(ctx, 382, 124, 24, 12, 0.3, 'rgba(220,232,250,0.85)', '#2e4a6b');
+    gear(ctx, 424, 148, 15, 10, 0.9, 'rgba(220,232,250,0.7)', '#2e4a6b');
+    ctx.beginPath();
+    ctx.moveTo(352, 168);
+    ctx.lineTo(446, 168);
+    ctx.stroke();
+    // drive weights hanging on chains from the dark above
+    const drop = state.flags.clockRunning ? 26 : 0;
+    ctx.strokeStyle = 'rgba(201,160,74,0.7)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(486, 0);
+    ctx.lineTo(486, 196 + drop);
+    ctx.moveTo(812, 0);
+    ctx.lineTo(812, 160 + drop);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8a6f30';
+    rr(ctx, 470, 196 + drop, 32, 64, 8);
+    ctx.fill();
+    rr(ctx, 796, 160 + drop, 32, 64, 8);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
     // moonlight slit + beam
     ctx.fillStyle = state.flags.slitOpen ? PALETTE.moonlight : '#17171f';
     rr(ctx, 612, 36, 66, 96, 8);
@@ -539,6 +881,58 @@ export function createRenderer(canvas) {
       const lit = state.dawn;
       circle(ctx, x + 20, 486 - (i % 3) * 26, 5, lit ? '#ffd76b' : 'rgba(255,215,107,0.35)');
     });
+    // the town clock tower on the skyline, its face lit at dawn
+    ctx.fillStyle = state.dawn ? '#4e3d2e' : '#141b2e';
+    ctx.fillRect(430, 352, 46, 120);
+    ctx.beginPath();
+    ctx.moveTo(424, 352);
+    ctx.lineTo(453, 318);
+    ctx.lineTo(482, 352);
+    ctx.closePath();
+    ctx.fill();
+    circle(ctx, 453, 386, 16, state.dawn ? PALETTE.dawnGlow : '#2c3757');
+    ctx.strokeStyle = state.dawn ? PALETTE.brassDark : '#46538a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(453, 386, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(453, 386);
+    ctx.lineTo(453, 374);
+    ctx.moveTo(453, 386);
+    ctx.lineTo(state.dawn ? 462 : 453, state.dawn ? 392 : 398);
+    ctx.stroke();
+    if (state.dawn) {
+      // the sun cresting the rooftops
+      const sun = ctx.createRadialGradient(640, 472, 8, 640, 472, 150);
+      sun.addColorStop(0, 'rgba(255,217,160,0.85)');
+      sun.addColorStop(1, 'rgba(255,217,160,0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(480, 310, 320, 200);
+      circle(ctx, 640, 472, 42, '#ffe9b8');
+    }
+    // festival lantern strings across the parapet: dark before dawn, lit after
+    ctx.strokeStyle = 'rgba(20,16,10,0.65)';
+    ctx.lineWidth = 2.4;
+    const lanternColors = ['#e86a5a', '#f4cd6b', '#5ab0e8', '#8ce8a0', '#d98ce8'];
+    for (const [x0, x1, sag] of [[0, 640, 44], [640, 1280, 44]]) {
+      ctx.beginPath();
+      ctx.moveTo(x0, 408);
+      ctx.quadraticCurveTo((x0 + x1) / 2, 408 + sag * 2, x1, 408);
+      ctx.stroke();
+      for (let i = 1; i < 7; i += 1) {
+        const t = i / 7;
+        const lx = x0 + (x1 - x0) * t;
+        const ly = 408 + sag * 2 * 2 * t * (1 - t) + 10;
+        ctx.fillStyle = state.dawn ? lanternColors[i % lanternColors.length] : 'rgba(90,96,120,0.55)';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 10, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (state.dawn) circle(ctx, lx, ly, 4, 'rgba(255,246,220,0.9)');
+      }
+    }
     // parapet floor
     ctx.fillStyle = state.dawn ? '#6b5540' : '#2e3448';
     ctx.fillRect(0, 500, VIEW.width, 104);
@@ -556,17 +950,59 @@ export function createRenderer(canvas) {
     ctx.fill();
     ctx.fillRect(156, 440, 16, 70);
     ctx.fillRect(338, 440, 16, 70);
-    if (!state.flags.hasChart) {
-      ctx.fillStyle = PALETTE.parchment;
-      rr(ctx, 176, 392, 160, 34, 4);
-      ctx.fill();
-      ctx.strokeStyle = PALETTE.brassDark;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      CLOCK_STARS.slice(0, 5).forEach((s, i) => {
-        circle(ctx, 200 + i * 28, 406 + (i % 2) * 8, 3, PALETTE.ink);
-      });
-    }
+    // the star chart spread on the table, constellation inked and circled
+    ctx.fillStyle = PALETTE.parchment;
+    rr(ctx, 166, 384, 184, 42, 4);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(36,26,16,0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    const chartPts = [[188, 398], [214, 390], [240, 396], [262, 408], [238, 418], [210, 414], [196, 406]];
+    chartPts.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p[0], p[1]);
+      else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.closePath();
+    ctx.stroke();
+    chartPts.forEach((p) => circle(ctx, p[0], p[1], 2.8, PALETTE.ink));
+    ctx.strokeStyle = '#b03a3a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(262, 408, 11, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#b03a3a';
+    ctx.font = `bold 13px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('IV', 278, 412);
+    // brass weight and compass holding the chart's corners
+    circle(ctx, 176, 392, 8, PALETTE.brass);
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(322, 404, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(322, 404);
+    ctx.lineTo(329, 396);
+    ctx.stroke();
+    // a small storm lantern at the table's left end
+    const lampGlow = ctx.createRadialGradient(156, 402, 4, 156, 402, 58);
+    lampGlow.addColorStop(0, 'rgba(255,201,110,0.5)');
+    lampGlow.addColorStop(1, 'rgba(255,201,110,0)');
+    ctx.fillStyle = lampGlow;
+    ctx.fillRect(96, 342, 120, 120);
+    ctx.fillStyle = '#2b1d12';
+    rr(ctx, 146, 388, 20, 32, 4);
+    ctx.fill();
+    circle(ctx, 156, 404, 7, PALETTE.candleGlow);
+    ctx.strokeStyle = PALETTE.brassDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(156, 386, 8, Math.PI, 0);
+    ctx.stroke();
     // telescope
     ctx.save();
     ctx.translate(600, 400);
@@ -641,27 +1077,51 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.ellipse(1126, 492, 20, 9, 0.5, 0, Math.PI * 2);
     ctx.fill();
-    if (!state.flags.hasPetal) {
-      if (state.flags.petalBloomed) {
-        const glow = ctx.createRadialGradient(1105, 448, 4, 1105, 448, 66);
-        glow.addColorStop(0, 'rgba(255,233,168,0.75)');
-        glow.addColorStop(1, 'rgba(255,233,168,0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(1030, 374, 150, 150);
-        for (let i = 0; i < 6; i += 1) {
-          const a = (i / 6) * Math.PI * 2 + 0.4;
-          ctx.fillStyle = PALETTE.petal;
-          ctx.beginPath();
-          ctx.ellipse(1105 + Math.cos(a) * 20, 448 + Math.sin(a) * 14, 17, 9, a, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        circle(ctx, 1105, 448, 10, PALETTE.petalHeart);
-      } else {
-        ctx.fillStyle = '#8d7bb8';
+    if (state.flags.petalBloomed) {
+      // open and glowing, petals wide around a gold heart
+      const glow = ctx.createRadialGradient(1105, 444, 4, 1105, 444, 92);
+      glow.addColorStop(0, 'rgba(255,233,168,0.85)');
+      glow.addColorStop(1, 'rgba(255,233,168,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(1006, 346, 200, 200);
+      for (let i = 0; i < 8; i += 1) {
+        const a = (i / 8) * Math.PI * 2 + 0.3;
+        ctx.fillStyle = i % 2 ? '#e9defc' : PALETTE.petal;
         ctx.beginPath();
-        ctx.ellipse(1105, 452, 12, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(1105 + Math.cos(a) * 27, 444 + Math.sin(a) * 19, 24, 12, a, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(141,123,184,0.7)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      circle(ctx, 1105, 444, 13, PALETTE.petalHeart);
+      circle(ctx, 1105, 444, 6, '#fff6dd');
+      if (state.flags.hasPetal) {
+        // a second bud already opening beside the picked bloom
+        ctx.fillStyle = '#c9b3f0';
+        ctx.beginPath();
+        ctx.ellipse(1132, 470, 10, 15, 0.4, 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (!state.flags.hasPetal) {
+      // closed bud: three folded petals, still dreaming
+      ctx.fillStyle = '#8d7bb8';
+      ctx.beginPath();
+      ctx.ellipse(1105, 452, 12, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#a68fd0';
+      ctx.beginPath();
+      ctx.ellipse(1096, 456, 8, 15, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(1114, 456, 8, 15, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(240,235,255,0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(1105, 434);
+      ctx.quadraticCurveTo(1101, 452, 1105, 470);
+      ctx.stroke();
     }
     // ladder down
     ctx.strokeStyle = PALETTE.woodLight;
@@ -689,7 +1149,7 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.ellipse(0, 2, 44, 10, 0, 0, Math.PI * 2);
     ctx.fill();
-    // coat
+    // coat, outlined so the silhouette reads at a glance
     ctx.fillStyle = PALETTE.anselCoat;
     ctx.beginPath();
     ctx.moveTo(-30, 0);
@@ -698,7 +1158,18 @@ export function createRenderer(canvas) {
     ctx.lineTo(30, 0);
     ctx.closePath();
     ctx.fill();
-    // arms
+    ctx.strokeStyle = 'rgba(20,14,28,0.85)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // pocket-watch chain across the waistcoat
+    ctx.strokeStyle = PALETTE.brassBright;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-16, -88);
+    ctx.quadraticCurveTo(0, -72, 16, -88);
+    ctx.stroke();
+    circle(ctx, 17, -84, 5, PALETTE.brassBright);
+    // arms; the right hand rests on a cane
     ctx.strokeStyle = PALETTE.anselCoat;
     ctx.lineWidth = 13;
     ctx.beginPath();
@@ -707,6 +1178,13 @@ export function createRenderer(canvas) {
     ctx.moveTo(22, -104);
     ctx.lineTo(34, -58);
     ctx.stroke();
+    ctx.strokeStyle = PALETTE.woodDark;
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(36, -62);
+    ctx.lineTo(40, -2);
+    ctx.stroke();
+    circle(ctx, 35, -64, 5, PALETTE.brassBright);
     // head + beard + spectacles
     circle(ctx, 0, -146, 24, PALETTE.skin);
     ctx.fillStyle = PALETTE.anselBeard;
@@ -752,13 +1230,24 @@ export function createRenderer(canvas) {
       ctx.lineTo(7 - swingLeg, -2);
       ctx.stroke();
     }
-    // dress + apron
+    // dress + apron, outlined for silhouette, with a brass scarf
     ctx.fillStyle = PALETTE.teal;
     ctx.beginPath();
     ctx.moveTo(-30, 0);
     ctx.lineTo(-15, -104);
     ctx.quadraticCurveTo(0, -116, 15, -104);
     ctx.lineTo(30, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(10,32,30,0.9)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.brassBright;
+    ctx.beginPath();
+    ctx.moveTo(-13, -110);
+    ctx.quadraticCurveTo(0, -100, 13, -110);
+    ctx.lineTo(10, -98);
+    ctx.quadraticCurveTo(0, -92, -10, -98);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = PALETTE.apron;
@@ -818,8 +1307,8 @@ export function createRenderer(canvas) {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      ctx.font = `600 16px ${FONT_UI}`;
-      const labelW = ctx.measureText(h.label).width + 22;
+      ctx.font = `600 17px ${FONT_UI}`;
+      const labelW = ctx.measureText(h.label).width + 24;
       const lx = Math.max(6, Math.min(VIEW.width - labelW - 6, h.x + h.w / 2 - labelW / 2));
       const ly = Math.max(8, h.y - 30);
       ctx.fillStyle = hovered ? 'rgba(58,42,18,0.96)' : 'rgba(24,18,12,0.82)';
@@ -855,21 +1344,22 @@ export function createRenderer(canvas) {
     }
     if (current.speaker) {
       ctx.fillStyle = PALETTE.brassBright;
-      ctx.font = `bold 16px ${FONT_UI}`;
+      ctx.font = `bold 17px ${FONT_UI}`;
       ctx.textAlign = 'left';
       ctx.fillText(`${current.speaker}:`, 28, band.y + 20);
     }
-    ctx.fillStyle = PALETTE.text;
-    ctx.font = `19px ${FONT}`;
+    ctx.font = `20px ${FONT}`;
     ctx.textAlign = 'left';
-    const lines = wrapText(ctx, current.text, VIEW.width - 230);
+    const lines = wrapText(ctx, current.text, VIEW.width - 180);
     // The speaker's name owns the top row; up to two wrapped lines of
-    // speech sit beneath it inside the 68px strip.
-    if (lines.length > 1) {
-      ctx.fillText(lines[0], 28, band.y + 42);
-      ctx.fillText(lines[1], 28, band.y + 62);
-    } else {
-      ctx.fillText(lines[0], 28, band.y + 50);
+    // speech sit beneath it inside the 68px strip, shadowed to stay
+    // readable when the frame is shrunk.
+    const speech = lines.length > 1 ? [[lines[0], 43], [lines[1], 63]] : [[lines[0], 50]];
+    for (const [text, dy] of speech) {
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillText(text, 29, band.y + dy + 1);
+      ctx.fillStyle = PALETTE.text;
+      ctx.fillText(text, 28, band.y + dy);
     }
     if (state.dialogueIndex < state.dialogue.length - 1) {
       ctx.fillStyle = PALETTE.textMuted;
@@ -1032,16 +1522,25 @@ export function createRenderer(canvas) {
       ctx.lineWidth = selected ? 2.6 : 1.4;
       ctx.stroke();
       if (itemId) {
+        ctx.save();
+        ctx.translate(slot.x + slot.w / 2, slot.y + 26);
+        ctx.scale(1.18, 1.18);
+        ctx.translate(-(slot.x + slot.w / 2), -(slot.y + 26));
         drawItemIcon(ITEMS[itemId].icon, slot.x + slot.w / 2, slot.y + 26, state);
+        ctx.restore();
         ctx.fillStyle = PALETTE.text;
-        ctx.font = `600 16px ${FONT_UI}`;
+        ctx.font = `600 17px ${FONT_UI}`;
         ctx.textAlign = 'center';
-        ctx.fillText(ITEMS[itemId].label, slot.x + slot.w / 2, slot.y + 60);
+        ctx.fillText(ITEMS[itemId].label, slot.x + slot.w / 2, slot.y + 61);
       } else {
-        ctx.fillStyle = 'rgba(201,185,149,0.35)';
-        ctx.font = `14px ${FONT_UI}`;
-        ctx.textAlign = 'center';
-        ctx.fillText('— empty —', slot.x + slot.w / 2, slot.y + 40);
+        // an unfilled slot stays quiet: a faint gear watermark, no label
+        gear(ctx, slot.x + slot.w / 2, slot.y + slot.h / 2, 15, 10, 0.4, 'rgba(217,164,65,0.10)', '#241c33');
+        ctx.strokeStyle = 'rgba(107,82,51,0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 5]);
+        rr(ctx, slot.x + 7, slot.y + 7, slot.w - 14, slot.h - 14, 7);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
     });
     ctx.fillStyle = PALETTE.textMuted;
@@ -1068,8 +1567,12 @@ export function createRenderer(canvas) {
       const text = state.hover.exit ? `Go: ${state.hover.label}` : `${verbLabel} ${state.hover.label}`;
       ctx.font = `600 17px ${FONT_UI}`;
       const w = ctx.measureText(text).width + 20;
-      const lx = Math.max(6, Math.min(VIEW.width - w - 6, x + 24));
-      const ly = Math.max(40, y - 34);
+      // The tooltip steps away from the hovered hotspot's centre, so it
+      // never covers the thing it names — the clock face stays visible.
+      const cx = state.hover.x + state.hover.w / 2;
+      const cy = state.hover.y + state.hover.h / 2;
+      const lx = Math.max(6, Math.min(VIEW.width - w - 6, x >= cx ? x + 26 : x - w - 26));
+      const ly = Math.max(8, Math.min(LAYOUT.scene.height - 38, y >= cy ? y + 28 : y - 48));
       ctx.fillStyle = 'rgba(24,18,12,0.94)';
       rr(ctx, lx, ly, w, 28, 7);
       ctx.fill();
@@ -1090,10 +1593,11 @@ export function createRenderer(canvas) {
     ctx.strokeStyle = PALETTE.panelEdge;
     ctx.lineWidth = 1.6;
     ctx.stroke();
+    gear(ctx, 34, 30, 9, 9, 0.4, PALETTE.brassBright, 'rgba(20,14,8,0.82)');
     ctx.fillStyle = PALETTE.text;
     ctx.font = `600 19px ${FONT}`;
     ctx.textAlign = 'left';
-    ctx.fillText(ROOMS[state.room].name, 28, 37);
+    ctx.fillText(ROOMS[state.room].name, 52, 37);
     // mute button
     const rect = muteButtonRect();
     ctx.fillStyle = 'rgba(20,14,8,0.82)';
@@ -1120,6 +1624,7 @@ export function createRenderer(canvas) {
     else if (state.room === ROOM_TOWER) drawTower(state);
     else drawRoof(state);
     if (state.room === ROOM_SHOP) drawAnsel(1050, 530, 1.05);
+    if (state.room === ROOM_SHOP) drawAnselMemory(state, 1050, 530);
     if (state.room === ROOM_ROOF) drawAnsel(872, 530, 1.0);
     drawMira(state);
     drawHotspotPlaques(state);

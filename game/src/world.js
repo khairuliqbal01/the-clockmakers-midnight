@@ -31,7 +31,7 @@ export const ROOMS = {
       { id: 'brassKey', label: 'Brass Key', x: 612, y: 300, w: 56, h: 64, standX: 640, standY: 540, hiddenUntil: 'examinedClock', goneWhen: 'hasKey' },
       { id: 'workbenchDrawer', label: 'Workbench Drawer', x: 150, y: 380, w: 220, h: 92, standX: 260, standY: 540 },
       { id: 'spareGear', label: 'Spare Gear', x: 222, y: 392, w: 76, h: 64, standX: 260, standY: 540, hiddenUntil: 'drawerOpen', goneWhen: 'hasGear' },
-      { id: 'oilShelf', label: 'Oil Bottle', x: 928, y: 250, w: 120, h: 120, standX: 988, standY: 540, goneWhen: 'hasBottle' },
+      { id: 'oilShelf', label: 'Oil Bottle', x: 920, y: 205, w: 136, h: 104, standX: 988, standY: 540, goneWhen: 'hasBottle' },
       { id: 'ansel', label: 'Master Ansel', x: 990, y: 330, w: 120, h: 200, standX: 930, standY: 545 },
       { id: 'archedWindow', label: 'Arched Window', x: 90, y: 110, w: 170, h: 230, standX: 175, standY: 520 },
       { id: 'towerStairs', label: 'Tower Stairs', x: 1120, y: 300, w: 140, h: 230, standX: 1170, standY: 545, exit: ROOM_TOWER },

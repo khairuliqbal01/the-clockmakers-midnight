@@ -19,21 +19,24 @@ function placeMira(state, x, y, facing = 1) {
 }
 
 function stageCover(state) {
-  // The busiest honest moment: mid-repair in the shop, key and gear in
-  // hand, Ansel mid-sentence, the pendulum clock under the cursor.
+  // The busiest honest moment: mid-repair in the shop, key, gear and the
+  // empty oil bottle in hand, Ansel remembering each step aloud, Mira
+  // standing clear of the pendulum so the clock face reads whole.
   state.room = ROOM_SHOP;
   state.flags.examinedClock = true;
   state.flags.hasKey = true;
   state.flags.drawerOpen = true;
   state.flags.hasGear = true;
+  state.flags.hasBottle = true;
   addItem(state, 'brassKey');
   addItem(state, 'spareGear');
-  placeMira(state, 640, 545);
+  addItem(state, 'oilBottle');
+  placeMira(state, 516, 545);
   state.verb = 'examine';
-  state.pointer = { x: 640, y: 250 };
+  state.pointer = { x: 640, y: 472 };
   state.hover = { id: 'pendulumClock', label: 'Pendulum Clock', x: 520, y: 92, w: 240, h: 360 };
   say(state, [
-    ansel('You have the key and the gear. Now the escapement upstairs — oil first, gear second.'),
+    ansel('Key found, gear found — well remembered, Mira. Now the escapement upstairs: oil first, gear second.'),
   ]);
 }
 
@@ -79,7 +82,7 @@ function stageTower(state) {
   state.selectedItem = 'spareGear';
   placeMira(state, 640, 545);
   state.verb = 'use';
-  state.pointer = { x: 700, y: 280 };
+  state.pointer = { x: 600, y: 360 };
   state.hover = { id: 'escapement', label: 'Escapement Wheel', x: 430, y: 120, w: 420, h: 330 };
   say(state, [
     mira('Oiled and gleaming. Now the spare gear, where the missing tooth gapes.'),
